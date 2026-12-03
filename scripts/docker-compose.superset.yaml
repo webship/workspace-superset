@@ -1,0 +1,63 @@
+# Superset of this project: its own image (Superset's official image by digest, given in .env, with the PostgreSQL
+# driver and the project's settings: ../superset-image/Dockerfile), served at the project's address, its metadata in the
+# project's own PostgreSQL 17 (pinned by digest in .env), whose data is in a volume named after the project. DDEV's own
+# db is omitted, so its export-db, import-db and snapshot do not reach it; the plugin's database hook does (the row's
+# Backup and Restore). Its server is gunicorn itself, under an init, so that a stop reaches it (the image's own start
+# script runs it from bash without exec). Written by the Superset builder of the workspace (the plugin's
+# docker-compose.superset.yaml); build again rather than editing by hand. The settings are in ../.webship-superset/,
+# which only you can read.
+services:
+  # The project's own web container steps aside from the project's address, which the router sends to Superset.
+  web:
+    environment:
+      - HTTP_EXPOSE=8093:80,8025:8025
+      - HTTPS_EXPOSE=8457:80,8026:8025
+  postgres:
+    image: "${SUPERSET_POSTGRES_IMAGE}"
+    container_name: ddev-${DDEV_SITENAME}-postgres
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    restart: "no"
+    expose:
+      - "5432"
+    env_file:
+      - ${DDEV_APPROOT}/.webship-superset/postgres.env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d superset"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+    volumes:
+      - postgres:/var/lib/postgresql/data
+  superset:
+    build:
+      context: ${DDEV_APPROOT}/superset-image
+      args:
+        SUPERSET_IMAGE: "${SUPERSET_IMAGE}"
+    # Its own image, built from ../superset-image/Dockerfile. It takes no name of its own (compose names it after the project
+    # and the service): DDEV pulls every image a service names before it builds.
+    container_name: ddev-${DDEV_SITENAME}-superset
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    restart: "no"
+    init: true
+    expose:
+      - "8088"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ${DDEV_APPROOT}/.webship-superset/env
+    # Its schema (superset db upgrade), its admin (create_admin.py), superset init (each safe to run again), then the
+    # gunicorn command of the image's own start script, run itself.
+    command: ["sh", "-c", "superset db upgrade && python /app/site/create_admin.py && superset init && exec gunicorn --bind 0.0.0.0:8088 --access-logfile - --error-logfile - --workers 1 --worker-class gthread --threads 20 --log-level info --timeout 60 --keep-alive 2 --max-requests 0 --max-requests-jitter 0 --limit-request-line 0 --limit-request-field_size 0 \"$$FLASK_APP\""]
+    environment:
+      VIRTUAL_HOST: ${DDEV_HOSTNAME}
+      HTTP_EXPOSE: "80:8088"
+      HTTPS_EXPOSE: "443:8088"
+# Named after the project, so removing the project removes it with it, and a new build starts empty.
+volumes:
+  postgres:
