@@ -1,0 +1,7 @@
+[
+  "--install` from a sites folder (dev, test, sandboxes, demos), at https://",
+  "` sets up webship-js with the step pack @webship-js/superset-steps on such a project: its steps sign in, read",
+  "`bash cmd-tools-testing.sh",
+  "its own, with `bash cmd-superset-project.sh",
+  "official image's frontend). Python runs in its container, never on the machine. Its image's files are in"
+]
