@@ -181,3 +181,9 @@ The logo is Simple Icons' Apache Superset icon (`icons/apachesuperset.svg` of si
 set lists it), in the colour the set lists for the brand (`#20A6C9`); its path is unmodified. Apache Superset,
 Superset and their logo are trademarks of the Apache Software Foundation; this plugin is not affiliated with or
 endorsed by it. The logo is not covered by this package's licence.
+
+## Languages
+
+The strings this plugin draws are in `i18n/en.json`, written from the sources by the core's extractor, and translated in `i18n/ar.json`, which the manifest's `translations` ships. On a dashboard drawn in Arabic the plugin's menus, pages and settings labels are in Arabic; an older dashboard shows the English text.
+
+After changing a text a person reads, run `WORKSPACE_APP=<core>/core/workspace-app npm run i18n` and add its translation to each catalog: `npm test` fails on a string that is not in the catalogs.
