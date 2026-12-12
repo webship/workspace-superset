@@ -171,6 +171,10 @@ features against a dashboard with the plugin installed (`featuresSite`:
 `cmd-superset-project.sh ci-superset --install --runtime docker`). `tests/fixtures/step-definitions.txt` holds the step
 definitions of the step pack and of webship-js: every phrase an AI item shows must match one of them.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 ISC (see `LICENSE`).
