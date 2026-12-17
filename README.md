@@ -2,6 +2,10 @@
 
 # @webship.co/workspace-superset
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-superset) · [GitHub](https://github.com/webship/workspace-superset) · [Issues](https://github.com/webship/workspace-superset/issues) · [Releases](https://github.com/webship/workspace-superset/releases) · [Docs](https://webship.co/docs/webship-workspace/1.0.x/plugins/superset) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 Apache Superset for the [Webship Workspace](https://github.com/webship/workspace) dashboard: a builder that runs
 Superset from its official image by digest (6.1.0, or 5.0.0) in a container of its own, its metadata in a PostgreSQL 17
 of its own; the [Superset step pack](https://github.com/webship/superset-steps) wired into the testing setup of that
@@ -33,7 +37,7 @@ The workspace is container-based (DDEV by default): a project is a row like any 
 1.0.42 or newer, the core with the database hook (webship/workspace#937), and says so on an older one before it makes
 anything.
 
-## Use it
+## Install
 
 ```bash
 cd ~/workspace
@@ -42,6 +46,8 @@ bash core/scripts/plugins.sh --activate superset --with-needs    # plugins.super
 bash core/scripts/plugins.sh --install superset                  # the builder, functions, args, AI items
 bash core/scripts/plugins.sh --configure superset                # nothing to configure: it has no settings file
 ```
+
+Or the same steps with the core's command line, from the workspace: `webship-workspace plugin require superset --with-needs`, then `plugin activate`, `plugin install` (and `plugin configure`) with the same name.
 
 The same four steps are buttons on the dashboard's **Settings → Plugins** page. `--install` is idempotent.
 `--uninstall` removes what it placed; an AI item you edited stays.
@@ -79,6 +85,18 @@ official image, which is downloaded once (0.87 GB for 6.1.0, 2.66 GB for 5.0.0).
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Superset here |
 | `features/superset.feature`, `features/superset-runtimes.feature` | Scenarios for the dashboard's own browser suite |
+
+## Users and roles
+
+The accounts the plugin makes on a site, the ones a scenario signs in as, each with a real role of Superset (the build makes them with its own tools).
+
+| User | Role in Superset | What they can do |
+| --- | --- | --- |
+| `admin` | Admin | Everything, incl. security |
+
+More roles: planned (`analyst`, `viewer`).
+
+Roles as Superset documents them: https://superset.apache.org/docs/security/
 
 ## The commands
 
